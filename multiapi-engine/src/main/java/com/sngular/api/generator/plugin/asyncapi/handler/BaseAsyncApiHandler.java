@@ -3,6 +3,7 @@ package com.sngular.api.generator.plugin.asyncapi.handler;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
@@ -14,7 +15,10 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sngular.api.generator.plugin.asyncapi.exception.DuplicateClassException;
+import com.sngular.api.generator.plugin.asyncapi.exception.FileSystemException;
+import com.sngular.api.generator.plugin.asyncapi.exception.InvalidAvroException;
 import com.sngular.api.generator.plugin.asyncapi.model.ProcessBindingsResult;
 import com.sngular.api.generator.plugin.asyncapi.model.ProcessMethodResult;
 import com.sngular.api.generator.plugin.asyncapi.parameter.OperationParameterObject;
@@ -168,7 +172,20 @@ public abstract class BaseAsyncApiHandler {
 
   protected abstract String processMessageRef(final JsonNode messageBody, final String modelPackage, final FileLocation ymlParent) throws IOException;
 
-  protected abstract String processExternalAvro(final FileLocation ymlParent, final String messageContent) throws IOException;
+  // A relative ref is resolved against the AsyncAPI file holding it, as JSON Reference says (and as ReferenceProcessor
+  // already loads it). Prefixing the project basedir broke "../" refs and only ever matched when the file sat in basedir.
+  protected String processExternalAvro(final FileLocation ymlParent, final String messageContent) {
+    final JsonNode avro;
+    try (InputStream avroFile = ymlParent.getFileAtLocation(StringUtils.removeStart(messageContent, SLASH))) {
+      avro = new ObjectMapper().readTree(avroFile);
+    } catch (final IOException e) {
+      throw new FileSystemException(e);
+    }
+    if (!avro.hasNonNull("namespace")) {
+      throw new InvalidAvroException(messageContent);
+    }
+    return avro.get("namespace").asText() + PACKAGE_SEPARATOR_STR + avro.get("name").asText();
+  }
 
   protected abstract String processExternalRef(final String modelPackage, final FileLocation ymlParent, final JsonNode message) throws IOException;
 

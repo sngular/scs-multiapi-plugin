@@ -7,14 +7,17 @@
 package com.sngular.api.generator.plugin;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
 import com.sngular.api.generator.plugin.asyncapi.AsyncApiGenerator;
 import com.sngular.api.generator.plugin.asyncapi.parameter.SpecFile;
+import com.sngular.api.generator.plugin.asyncapi.template.TemplateFactory;
 import com.sngular.api.generator.plugin.common.model.SpringBootVersion;
 import com.sngular.api.generator.plugin.exception.GeneratedSourceFolderException;
 import com.sngular.api.generator.plugin.resolver.MavenSpecArtifactResolver;
+import org.apache.maven.model.Resource;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -67,7 +70,17 @@ public final class OpenAsyncMojo extends AbstractMojo {
     asyncApiGenerator.setArtifactResolver(new MavenSpecArtifactResolver(repositorySystem, repositorySession, remoteRepositories, project));
 
     asyncApiGenerator.processFileSpec(specFiles);
+    addGeneratedResourcesToProject();
+  }
 
+  // The consumer binding properties must end up in the jar, next to the generated consumers.
+  private void addGeneratedResourcesToProject() {
+    final Path resources = targetFolder.toPath().resolve(TemplateFactory.BINDINGS_RESOURCES_FOLDER);
+    if (Files.isDirectory(resources)) {
+      final var resource = new Resource();
+      resource.setDirectory(resources.toString());
+      project.addResource(resource);
+    }
   }
 
   private String processGeneratedSourcesFolderName() {

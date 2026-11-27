@@ -1,0 +1,49 @@
+asyncapi: 3.0.0
+info:
+  title: Avro StreamBridge
+  version: 1.0.0
+channels:
+  orderCreated:
+    address: pv.order_created.v1
+    messages:
+      OrderCreated:
+        $ref: '#/components/messages/OrderCreated'
+  orderShipped:
+    address: pv.order-shipped.v1
+    messages:
+      OrderShipped:
+        $ref: '#/components/messages/OrderShipped'
+operations:
+  publishOrderCreated:
+    action: send
+    channel:
+      $ref: '#/channels/orderCreated'
+    messages:
+      - $ref: '#/channels/orderCreated/messages/OrderCreated'
+  onOrderShipped:
+    action: receive
+    channel:
+      $ref: '#/channels/orderShipped'
+    messages:
+      - $ref: '#/channels/orderShipped/messages/OrderShipped'
+components:
+  messages:
+    OrderCreated:
+      name: OrderCreated
+      # Multi Format Schema Object, ref relative to this file
+      payload:
+        schemaFormat: 'application/vnd.apache.avro;version=1.9.0'
+        schema:
+          $ref: '../events/OrderCreated.avsc'
+      bindings:
+        kafka:
+          key:
+            type: string
+    OrderShipped:
+      name: OrderShipped
+      payload:
+        $ref: '../events/OrderShipped.avsc'
+      bindings:
+        kafka:
+          key:
+            type: string

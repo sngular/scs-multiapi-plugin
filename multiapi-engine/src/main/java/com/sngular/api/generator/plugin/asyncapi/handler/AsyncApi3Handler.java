@@ -2,7 +2,6 @@ package com.sngular.api.generator.plugin.asyncapi.handler;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,13 +13,12 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sngular.api.generator.plugin.asyncapi.exception.ChannelNameException;
 import com.sngular.api.generator.plugin.asyncapi.exception.DuplicatedOperationException;
 import com.sngular.api.generator.plugin.asyncapi.exception.ExternalRefComponentNotFoundException;
 import com.sngular.api.generator.plugin.asyncapi.exception.FileSystemException;
 import com.sngular.api.generator.plugin.asyncapi.exception.InvalidAsyncAPIException;
-import com.sngular.api.generator.plugin.asyncapi.exception.InvalidAvroException;
+import com.sngular.api.generator.plugin.asyncapi.exception.NonSupportedSchemaException;
 import com.sngular.api.generator.plugin.asyncapi.model.ProcessBindingsResult;
 import com.sngular.api.generator.plugin.asyncapi.model.ProcessMethodResult;
 import com.sngular.api.generator.plugin.asyncapi.parameter.OperationParameterObject;
@@ -40,6 +38,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
 public class AsyncApi3Handler extends BaseAsyncApiHandler {
+
+  private static final String SCHEMA_FORMAT = "schemaFormat";
 
   public AsyncApi3Handler(
       final Integer springBootVersion,
@@ -123,24 +123,25 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
     if (!StringUtils.endsWithIgnoreCase(action, "send") && !StringUtils.endsWithIgnoreCase(action, "receive")) {
       throw new InvalidAsyncAPIException("Operation action must be either 'send' or 'receive'");
     }
+    final String channelName = channelAddress(operation, channel);
 
     if (isValidOperation(fileParameter.getConsumer(), operationId, action, "receive", true)) {
       final var operationObject = fileParameter.getConsumer();
       operationObject.setFilePath(fileParameter.getFilePath());
       checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
-      processSubscribeMethod(operationId, operation, operationObject, ymlParent, entry.getKey(), totalSchemas);
+      processSubscribeMethod(operationId, operation, operationObject, ymlParent, channelName, totalSchemas);
       addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), CONSUMER_CLASS_NAME);
     } else if (isValidOperation(fileParameter.getSupplier(), operationId, action, "send", Objects.isNull(fileParameter.getStreamBridge()))) {
       final var operationObject = fileParameter.getSupplier();
       operationObject.setFilePath(fileParameter.getFilePath());
       checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
-      processSupplierMethod(operationId, operation, operationObject, ymlParent, entry.getKey(), totalSchemas);
+      processSupplierMethod(operationId, operation, operationObject, ymlParent, channelName, totalSchemas);
       addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), SUPPLIER_CLASS_NAME);
     } else if (isValidOperation(fileParameter.getStreamBridge(), operationId, action, "send", Objects.isNull(fileParameter.getSupplier()))) {
       final var operationObject = fileParameter.getStreamBridge();
       operationObject.setFilePath(fileParameter.getFilePath());
       checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
-      processStreamBridgeMethod(operationId, operation, operationObject, ymlParent, entry.getKey(), totalSchemas);
+      processStreamBridgeMethod(operationId, operation, operationObject, ymlParent, channelName, totalSchemas);
       addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), STREAM_BRIDGE_CLASS_NAME);
     }
   }
@@ -160,7 +161,7 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
       final Map<String, JsonNode> totalSchemas)
       throws IOException {
     final ProcessMethodResult result = processMethod(operationId, operation, operationObject, ymlParent, totalSchemas);
-    if (!channelName.matches("[a-zA-Z0-9.\\-]*")) {
+    if (!channelName.matches("[a-zA-Z0-9._\\-]*")) {
       throw new ChannelNameException(channelName);
     }
     fillTemplateFactory(operationId, result, totalSchemas, operationObject);
@@ -189,16 +190,16 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
     final String className = classFullName.substring(classFullName.lastIndexOf(".") + 1);
     final String keyClassName = keyClassFullName != null ? keyClassFullName.substring(keyClassFullName.lastIndexOf(".") + 1) : null;
     final JsonNode schemaToBuild = processedMethod.getPayload();
+    if (Objects.nonNull(keyClassName)) {
+      templateFactory.setWrapperPackageName(operationObject.getApiPackage());
+      templateFactory.fillTemplateWrapper(operationObject.getApiPackage(), classFullName, className, keyClassFullName, keyClassName);
+    }
     if (shouldBuild(schemaToBuild)) {
       final var schemaObjectIt =
           MapperContentUtil.mapComponentToSchemaObject(totalSchemas, className, schemaToBuild, parentPackage, operationObject, this.baseDir).iterator();
 
       if (schemaObjectIt.hasNext()) {
         writeSchemaObject(operationObject.isUseLombokModelAnnotation(), operationObject.isUsePactAnnotation(), operationObject.getModelPackage(), keyClassName, schemaObjectIt.next());
-        if (Objects.nonNull(keyClassName)) {
-          templateFactory.setWrapperPackageName(operationObject.getApiPackage());
-          templateFactory.fillTemplateWrapper(operationObject.getApiPackage(), classFullName, className, keyClassFullName, keyClassName);
-        }
         schemaObjectIt.forEachRemaining(schemaObj -> writeSchemaObject(operationObject.isUseLombokModelAnnotation(), operationObject.isUsePactAnnotation(), operationObject.getModelPackage(), null, schemaObj));
       }
     }
@@ -234,8 +235,9 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
   }
 
   @Override
-  protected Pair<String, JsonNode> processPayload(final OperationParameterObject operationObject, final String messageName, final JsonNode payload, final FileLocation ymlParent)
-      throws IOException {
+  protected Pair<String, JsonNode> processPayload(final OperationParameterObject operationObject, final String messageName, final JsonNode messagePayload,
+      final FileLocation ymlParent) throws IOException {
+    final JsonNode payload = unwrapSchemaFormat(messagePayload);
     final String namespace;
     if (ApiTool.hasRef(payload)) {
       namespace = processMessageRef(payload, operationObject.getModelPackage(), ymlParent);
@@ -268,32 +270,6 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
       namespace = processExternalRef(modelPackage, ymlParent, messageBody);
     } else {
       namespace = processExternalAvro(ymlParent, messageContent);
-    }
-    return namespace;
-  }
-
-  @Override
-  protected String processExternalAvro(final FileLocation ymlParent, final String messageContent) throws IOException {
-    String avroFilePath = messageContent;
-    final String namespace;
-    if (messageContent.startsWith(SLASH)) {
-      avroFilePath = avroFilePath.replaceFirst(SLASH, "");
-    } else if (messageContent.startsWith(".")) {
-      avroFilePath = baseDir.toAbsolutePath() + avroFilePath.replaceFirst("\\.", "");
-    }
-    final InputStream avroFile = ymlParent.getFileAtLocation(avroFilePath);
-    final ObjectMapper mapper = new ObjectMapper();
-    try {
-      final JsonNode fileTree = mapper.readTree(avroFile);
-      final JsonNode avroNamespace = fileTree.get("namespace");
-
-      if (avroNamespace == null) {
-        throw new InvalidAvroException(avroFilePath);
-      }
-
-      namespace = avroNamespace.asText() + PACKAGE_SEPARATOR + fileTree.get("name").asText();
-    } catch (final IOException e) {
-      throw new FileSystemException(e);
     }
     return namespace;
   }
@@ -366,8 +342,7 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
     if (operation.has("channel")) {
       final JsonNode channelRef = operation.get("channel");
       if (channelRef.has(REF)) {
-        final String channelPath = ApiTool.getRefValue(channelRef);
-        return ApiTool.getNode(openApi, channelPath.substring(1));
+        return openApi.at(ApiTool.getRefValue(channelRef).substring(1));
       }
     }
     throw new InvalidAsyncAPIException("Operation must have a channel reference");
@@ -399,6 +374,29 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
     return payloadNode;
   }
 
+  // 3.0 Multi Format Schema Object: {schemaFormat, schema}. JSON Schema and AsyncAPI schemas are generated as usual,
+  // Avro must point at an .avsc (its record class comes from the Avro tooling), anything else is refused.
+  private static JsonNode unwrapSchemaFormat(final JsonNode payload) {
+    if (!ApiTool.hasNode(payload, SCHEMA_FORMAT)) {
+      return payload;
+    }
+    final String format = ApiTool.getNodeAsString(payload, SCHEMA_FORMAT);
+    final JsonNode schema = ApiTool.getNode(payload, "schema");
+    final boolean avro = format.startsWith("application/vnd.apache.avro");
+    final boolean jsonSchema = format.startsWith("application/vnd.aai.asyncapi") || format.startsWith("application/schema+");
+    if (Objects.isNull(schema) || (!avro && !jsonSchema) || (avro && !ApiTool.hasRef(schema))) {
+      throw new NonSupportedSchemaException(format + (avro ? " (Avro schemas must be a $ref to an .avsc file)" : ""));
+    }
+    return schema;
+  }
+
+  // The address is the topic. A null address means the channel is unknown or dynamic; the channel key is used then.
+  private static String channelAddress(final JsonNode operation, final JsonNode channel) {
+    return ApiTool.hasNode(channel, "address") && !channel.get("address").isNull()
+        ? channel.get("address").asText()
+        : ApiTool.getRefValue(operation.get("channel")).replaceFirst("^#/channels/", "").replace("~1", "/");
+  }
+
   private Iterator<Entry<String, JsonNode>> getChannels(final JsonNode node) {
     return ApiTool.hasNode(node, CHANNELS) ? ApiTool.getFieldIterator(node, CHANNELS) : Collections.emptyIterator();
   }
@@ -406,7 +404,7 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
   private void getMessageSchemas(
       final String messageName, final JsonNode message, final FileLocation ymlParent, final Map<String, JsonNode> totalSchemas) {
     if (ApiTool.hasNode(message, PAYLOAD)) {
-      final JsonNode payload = message.get(PAYLOAD);
+      final JsonNode payload = unwrapSchemaFormat(message.get(PAYLOAD));
       if (!payload.has(REF)) {
         final String key = EVENT.toUpperCase() + SLASH + MapperUtil.getSchemaKey(calculateMessageName(messageName, message));
         totalSchemas.putIfAbsent(key, payload);
