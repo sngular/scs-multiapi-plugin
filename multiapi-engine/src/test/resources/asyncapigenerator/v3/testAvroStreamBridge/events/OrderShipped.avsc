@@ -1,0 +1,8 @@
+{
+  "type": "record",
+  "name": "OrderShipped",
+  "namespace": "com.sngular.scsplugin.avrostreambridge.events",
+  "fields": [
+    { "name": "orderId", "type": "string" }
+  ]
+}

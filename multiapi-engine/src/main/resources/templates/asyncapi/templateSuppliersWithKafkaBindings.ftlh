@@ -10,7 +10,6 @@ import ${method.classNamespace}.${method.className}<#if supplierEntitiesSuffix?h
 import ${method.keyClassNamespace}.${method.keyClassName};
 </#if></#list>
 import ${wrapperPackage}.MessageWrapper;
-import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.MessageBuilder;
 
@@ -31,7 +30,7 @@ public class ${supplierClassName?cap_first} {
   @Bean
   public Supplier<Message<${method.className}<#if supplierEntitiesSuffix?has_content>${supplierEntitiesSuffix}</#if>>> ${method.operationId?uncap_first}() {
     final var messageWrapper =  ${method.operationId?uncap_first}.${method.operationId?uncap_first}();
-    return () -> MessageBuilder.withPayload((${method.className}<#if supplierEntitiesSuffix?has_content>${supplierEntitiesSuffix}</#if>) messageWrapper.getPayload()).setHeader(KafkaHeaders.MESSAGE_KEY, (${method.keyClassName?cap_first}) messageWrapper.getKey()).build();
+    return () -> MessageBuilder.withPayload((${method.className}<#if supplierEntitiesSuffix?has_content>${supplierEntitiesSuffix}</#if>) messageWrapper.getPayload()).setHeader("kafka_messageKey", (${method.keyClassName?cap_first}) messageWrapper.getKey()).build();
   }
 
   </#list>

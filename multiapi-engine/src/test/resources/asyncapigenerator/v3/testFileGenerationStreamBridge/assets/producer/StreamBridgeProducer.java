@@ -14,7 +14,7 @@ public class StreamBridgeProducer {
   }
 
   public void publishOperationStreamBridge(final Order order) {
-    streamBridge.send("publishOperationStreamBridge", order);
+    streamBridge.send("order.created", order);
   }
 
 }

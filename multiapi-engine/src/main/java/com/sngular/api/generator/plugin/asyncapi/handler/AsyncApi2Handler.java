@@ -2,7 +2,6 @@ package com.sngular.api.generator.plugin.asyncapi.handler;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,13 +13,11 @@ import java.util.Map.Entry;
 import java.util.Objects;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sngular.api.generator.plugin.asyncapi.exception.ChannelNameException;
 import com.sngular.api.generator.plugin.asyncapi.exception.DuplicatedOperationException;
 import com.sngular.api.generator.plugin.asyncapi.exception.ExternalRefComponentNotFoundException;
 import com.sngular.api.generator.plugin.asyncapi.exception.FileSystemException;
 import com.sngular.api.generator.plugin.asyncapi.exception.InvalidAsyncAPIException;
-import com.sngular.api.generator.plugin.asyncapi.exception.InvalidAvroException;
 import com.sngular.api.generator.plugin.asyncapi.model.ProcessBindingsResult;
 import com.sngular.api.generator.plugin.asyncapi.model.ProcessMethodResult;
 import com.sngular.api.generator.plugin.asyncapi.parameter.OperationParameterObject;
@@ -151,7 +148,7 @@ public class AsyncApi2Handler extends BaseAsyncApiHandler {
       final Map<String, JsonNode> totalSchemas)
       throws IOException {
     final ProcessMethodResult result = processMethod(operationId, channel, operationObject, ymlParent, totalSchemas);
-    final String regex = "[a-zA-Z0-9.\\-]*";
+    final String regex = "[a-zA-Z0-9._\\-]*";
     if (!channelName.matches(regex)) {
       throw new ChannelNameException(channelName);
     }
@@ -180,16 +177,16 @@ public class AsyncApi2Handler extends BaseAsyncApiHandler {
     final String className = classFullName.substring(classFullName.lastIndexOf(".") + 1);
     final String keyClassName = keyClassFullName != null ? keyClassFullName.substring(keyClassFullName.lastIndexOf(".") + 1) : null;
     final JsonNode schemaToBuild = processedMethod.getPayload();
+    if (Objects.nonNull(keyClassName)) {
+      templateFactory.setWrapperPackageName(operationObject.getApiPackage());
+      templateFactory.fillTemplateWrapper(operationObject.getApiPackage(), classFullName, className, keyClassFullName, keyClassName);
+    }
     if (shouldBuild(schemaToBuild)) {
       final var schemaObjectIt =
           MapperContentUtil.mapComponentToSchemaObject(totalSchemas, className, schemaToBuild, parentPackage, operationObject, this.baseDir).iterator();
 
       if (schemaObjectIt.hasNext()) {
         writeSchemaObject(operationObject.isUseLombokModelAnnotation(), operationObject.isUsePactAnnotation(), operationObject.getModelPackage(), keyClassName, schemaObjectIt.next());
-        if (Objects.nonNull(keyClassName)) {
-          templateFactory.setWrapperPackageName(operationObject.getApiPackage());
-          templateFactory.fillTemplateWrapper(operationObject.getApiPackage(), classFullName, className, keyClassFullName, keyClassName);
-        }
         schemaObjectIt.forEachRemaining(schemaObj -> writeSchemaObject(operationObject.isUseLombokModelAnnotation(), operationObject.isUsePactAnnotation(), operationObject.getModelPackage(), null, schemaObj));
       }
     }
@@ -259,32 +256,6 @@ public class AsyncApi2Handler extends BaseAsyncApiHandler {
       namespace = processExternalRef(modelPackage, ymlParent, messageBody);
     } else {
       namespace = processExternalAvro(ymlParent, messageContent);
-    }
-    return namespace;
-  }
-
-  @Override
-  protected String processExternalAvro(final FileLocation ymlParent, final String messageContent) throws IOException {
-    String avroFilePath = messageContent;
-    final String namespace;
-    if (messageContent.startsWith(SLASH)) {
-      avroFilePath = avroFilePath.replaceFirst(SLASH, "");
-    } else if (messageContent.startsWith(".")) {
-      avroFilePath = baseDir.toAbsolutePath() + avroFilePath.replaceFirst("\\.", "");
-    }
-    final InputStream avroFile = ymlParent.getFileAtLocation(avroFilePath);
-    final ObjectMapper mapper = new ObjectMapper();
-    try {
-      final JsonNode fileTree = mapper.readTree(avroFile);
-      final JsonNode avroNamespace = fileTree.get("namespace");
-
-      if (avroNamespace == null) {
-        throw new InvalidAvroException(avroFilePath);
-      }
-
-      namespace = avroNamespace.asText() + PACKAGE_SEPARATOR + fileTree.get("name").asText();
-    } catch (final IOException e) {
-      throw new FileSystemException(e);
     }
     return namespace;
   }

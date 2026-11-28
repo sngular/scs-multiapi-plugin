@@ -19,8 +19,8 @@ public class ${streamBridgeClassName?cap_first} {
   }
 
   <#list streamBridgeMethods as method>
-  public void ${method.operationId?uncap_first}(final ${method.className}<#if streamBridgeEntitiesSuffix?has_content>${streamBridgeEntitiesSuffix}</#if> ${method.className?uncap_first}, final ${method.keyClassName}<#if streamBridgeEntitiesSuffix?has_content>${streamBridgeEntitiesSuffix}</#if> ${method.keyClassName?uncap_first}) {
-    final var message = MessageBuilder.withPayload(${method.className?uncap_first}).setHeader("key", ${method.keyClassName?uncap_first}).build();
+  public void ${method.operationId?uncap_first}(final ${method.className}<#if streamBridgeEntitiesSuffix?has_content>${streamBridgeEntitiesSuffix}</#if> ${method.className?uncap_first}, final ${method.keyClassName?cap_first} key) {
+    final var message = MessageBuilder.withPayload(${method.className?uncap_first}).setHeader("kafka_messageKey", key).build();
     streamBridge.send("${method.channelName}", message);
   }
 

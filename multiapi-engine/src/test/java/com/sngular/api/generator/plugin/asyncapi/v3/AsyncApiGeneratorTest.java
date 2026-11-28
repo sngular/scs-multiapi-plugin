@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 
 import com.sngular.api.generator.plugin.asyncapi.AsyncApiGenerator;
 import com.sngular.api.generator.plugin.asyncapi.exception.InvalidAvroException;
+import com.sngular.api.generator.plugin.asyncapi.exception.NonSupportedSchemaException;
 import com.sngular.api.generator.plugin.asyncapi.parameter.SpecFile;
 import com.sngular.api.generator.plugin.exception.InvalidAPIException;
 import org.assertj.core.api.Assertions;
@@ -55,6 +56,8 @@ class AsyncApiGeneratorTest {
             AsyncApiGeneratorFixtures.validateTestFileGenerationExternalAvro()),
         Arguments.of("TestFileGenerationStreamBridge", AsyncApiGeneratorFixtures.TEST_FILE_GENERATION_STREAM_BRIDGE,
             AsyncApiGeneratorFixtures.validateTestFileGenerationStreamBridge()),
+        Arguments.of("TestAvroStreamBridge", AsyncApiGeneratorFixtures.TEST_AVRO_STREAM_BRIDGE,
+            AsyncApiGeneratorFixtures.validateTestAvroStreamBridge()),
         Arguments.of("TestFileGenerationWithoutIds", AsyncApiGeneratorFixtures.TEST_FILE_GENERATION_WITHOUT_IDS,
             AsyncApiGeneratorFixtures.validateTestFileGenerationWithoutIds()),
         Arguments.of("TestFileGenerationArrayString", AsyncApiGeneratorFixtures.TEST_FILE_GENERATION_WITH_ARRAY_STRING,
@@ -91,6 +94,12 @@ class AsyncApiGeneratorTest {
   @Test
   void testExceptionForTestGenerationWithNoOperationConfiguration() {
     Assertions.assertThatThrownBy(() -> asyncApiGenerator.processFileSpec(AsyncApiGeneratorFixtures.TEST_FILE_GENERATION_NO_CONFIG)).isInstanceOf(InvalidAPIException.class);
+  }
+
+  @Test
+  void testExceptionForUnsupportedSchemaFormat() {
+    Assertions.assertThatThrownBy(() -> asyncApiGenerator.processFileSpec(AsyncApiGeneratorFixtures.TEST_UNSUPPORTED_SCHEMA_FORMAT))
+              .isInstanceOf(NonSupportedSchemaException.class).hasMessageContaining("application/vnd.google.protobuf");
   }
 
   @Test
