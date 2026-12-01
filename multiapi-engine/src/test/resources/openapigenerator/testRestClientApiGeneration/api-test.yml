@@ -95,6 +95,27 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /test/{testId}/pdf:
+    get:
+      summary: Download a test as PDF
+      operationId: downloadTestPdf
+      tags:
+      - test
+      parameters:
+        - name: testId
+          in: path
+          required: true
+          description: The id of the test
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The test as a PDF document
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
 security:
   - BasicAuth: []
 components:

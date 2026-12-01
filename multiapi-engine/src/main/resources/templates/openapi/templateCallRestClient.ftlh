@@ -78,6 +78,11 @@ import ${import};
 <#if useMultipartFile>
 import org.springframework.web.multipart.MultipartFile;
 </#if>
+<#assign needsResource = false>
+<#list pathObjects as path><#list path.operationObjects as operation><#list operation.requestObjects + operation.responseObjects as reqres><#list reqres.contentObjects as content><#if content.dataType.containsType("resource")><#assign needsResource = true></#if></#list></#list></#list></#list>
+<#if needsResource>
+import org.springframework.core.io.Resource;
+</#if>
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
