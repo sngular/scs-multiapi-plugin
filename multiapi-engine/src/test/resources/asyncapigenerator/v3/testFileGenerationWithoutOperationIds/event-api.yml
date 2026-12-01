@@ -43,6 +43,12 @@ operations:
       $ref: '#/channels/order.createCommand'
     messages:
       - $ref: '#/channels/order.createCommand/messages/CreateOrderMessage'
+  auditOperation:
+    action: receive
+    channel:
+      $ref: '#/channels/order.created'
+    messages:
+      - $ref: '#/channels/order.created/messages/OrderCreatedMessage'
 components:
   messages:
     OrderCreated:
