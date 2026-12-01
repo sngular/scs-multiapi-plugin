@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = Shipment.ShipmentBuilder.class)
 public class Shipment {
@@ -18,7 +19,7 @@ public class Shipment {
   @JsonProperty(value ="class")
   private String _class;
   @JsonProperty(value ="packages")
-  private List<Package> packages;
+  private List<@Valid Package> packages;
   @JsonProperty(value ="new")
   private List<String> _new;
   @JsonProperty(value ="interfaces")

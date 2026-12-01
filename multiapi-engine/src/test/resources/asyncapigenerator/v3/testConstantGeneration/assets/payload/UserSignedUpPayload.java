@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.time.LocalDateTime;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -12,6 +13,7 @@ import lombok.extern.jackson.Jacksonized;
 public class UserSignedUpPayload {
 
   @JsonProperty(value ="someOtherObject")
+  @Valid
   private SomeOtherObject someOtherObject;
 
   @JsonProperty(value ="email")

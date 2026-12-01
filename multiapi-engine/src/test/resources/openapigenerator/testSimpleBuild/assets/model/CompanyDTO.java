@@ -1,6 +1,7 @@
 package com.sngular.multifileplugin.testsimplebuild.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -9,6 +10,7 @@ import lombok.extern.jackson.Jacksonized;
 public class CompanyDTO {
 
   @JsonProperty(value ="fiscalAddress")
+  @Valid
   private AddressDTO fiscalAddress;
 
   @JsonProperty(value ="isInsurable")

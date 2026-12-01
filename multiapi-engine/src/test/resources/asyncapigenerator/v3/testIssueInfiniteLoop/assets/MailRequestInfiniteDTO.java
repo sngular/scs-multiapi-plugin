@@ -3,6 +3,7 @@ package com.sngular.scsplugin.infiniteLoop.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -15,6 +16,7 @@ public class MailRequestInfiniteDTO {
   private String sender;
 
   @JsonProperty(value ="config")
+  @Valid
   private ConfigDTO config;
 
   @JsonProperty(value ="recipients")

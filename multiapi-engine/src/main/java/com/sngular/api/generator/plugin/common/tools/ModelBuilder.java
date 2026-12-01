@@ -610,10 +610,10 @@ public final class ModelBuilder {
                                             .dataType(SchemaFieldObjectType.fromTypeList(TypeConstants.ARRAY, itemType))
                                             .build();
         fieldObjectArrayList.add(field);
-        addPropertiesToFieldObject(field, schema);
       }
     }
-
+    // minItems, maxItems and uniqueItems belong to the array, whatever its items are.
+    fieldObjectArrayList.forEach(field -> addPropertiesToFieldObject(field, schema));
     return fieldObjectArrayList;
   }
 

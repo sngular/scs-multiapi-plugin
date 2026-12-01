@@ -3,6 +3,7 @@ package com.sngular.multifileplugin.testissuefaker.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Singular;
@@ -17,7 +18,7 @@ public class SchemaDTO {
 
   @JsonProperty(value ="properties")
   @Singular(value = "property", ignoreNullCollections = true)
-  private List<FieldDTO> properties;
+  private List<@Valid FieldDTO> properties;
 
   @JsonProperty(value ="name")
   @NonNull
@@ -28,7 +29,7 @@ public class SchemaDTO {
 
   @JsonProperty(value ="definitions")
   @Singular(value = "definition", ignoreNullCollections = true)
-  private List<FieldDTO> definitions;
+  private List<@Valid FieldDTO> definitions;
 
   @JsonProperty(value ="subjectName")
   @NonNull

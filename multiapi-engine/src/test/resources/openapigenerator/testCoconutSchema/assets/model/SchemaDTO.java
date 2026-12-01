@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Singular;
@@ -20,7 +21,7 @@ public class SchemaDTO {
 
   @JsonProperty(value ="additionalProperties")
   @Singular("additionalProperty")
-  private Map<String, FieldDTO> additionalProperties;
+  private Map<String, @Valid FieldDTO> additionalProperties;
 
   @JsonProperty(value ="name")
   @NonNull

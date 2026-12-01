@@ -2,6 +2,7 @@ package com.sngular.multifileplugin.testRestrictionsSchema.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -43,6 +44,7 @@ public class FieldDTO {
   }
 
   @JsonProperty(value ="fieldValue")
+  @Valid
   private FieldValueDTO fieldValue;
 
 

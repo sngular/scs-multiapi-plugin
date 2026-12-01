@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.LocalDateTime;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = CustomerOrderDTO.CustomerOrderDTOBuilder.class)
 public class CustomerOrderDTO {
@@ -63,12 +64,14 @@ public class CustomerOrderDTO {
   @JsonProperty(value ="date")
   private LocalDateTime date;
   @JsonProperty(value ="orderedItems")
-  private List<OrderedItemDTO> orderedItems;
+  private List<@Valid OrderedItemDTO> orderedItems;
   @JsonProperty(value ="paymentDetails")
-  private List<PaymentDetailsDTO> paymentDetails;
+  private List<@Valid PaymentDetailsDTO> paymentDetails;
   @JsonProperty(value ="customer")
+  @Valid
   private CustomerDTO customer;
   @JsonProperty(value ="shippingDetails")
+  @Valid
   private ShippingDetailsDTO shippingDetails;
 
   private CustomerOrderDTO(CustomerOrderDTOBuilder builder) {

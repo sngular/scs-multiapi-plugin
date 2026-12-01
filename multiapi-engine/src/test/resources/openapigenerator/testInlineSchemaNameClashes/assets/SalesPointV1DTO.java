@@ -8,12 +8,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = SalesPointV1DTO.SalesPointV1DTOBuilder.class)
 public class SalesPointV1DTO {
 
   @JsonProperty(value ="services")
-  private List<SalesPointV1ServicesDTO> services;
+  private List<@Valid SalesPointV1ServicesDTO> services;
 
   private SalesPointV1DTO(SalesPointV1DTOBuilder builder) {
     this.services = builder.services;

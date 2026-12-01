@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
 import java.math.BigDecimal;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = OrderMapper.OrderMapperBuilder.class)
 public class OrderMapper {
@@ -18,7 +19,7 @@ public class OrderMapper {
   @JsonProperty(value ="amount")
   private BigDecimal amount;
   @JsonProperty(value ="lines")
-  private List<OrderLineMapper> lines;
+  private List<@Valid OrderLineMapper> lines;
   @JsonProperty(value ="ref")
   private String ref;
 

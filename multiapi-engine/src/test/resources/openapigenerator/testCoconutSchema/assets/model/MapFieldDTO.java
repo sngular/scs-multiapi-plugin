@@ -3,6 +3,7 @@ package com.sngular.multifileplugin.testCoconutSchema.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -29,7 +30,7 @@ public class MapFieldDTO {
 
   @JsonProperty(value ="mapTypes")
   @Singular(value = "mapType", ignoreNullCollections = true)
-  private List<FieldDTO> mapTypes;
+  private List<@Valid FieldDTO> mapTypes;
 
 
   @Builder

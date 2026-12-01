@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
 import java.math.BigDecimal;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Singular;
@@ -15,13 +16,14 @@ public class TestDTO {
 
   @JsonProperty(value ="properties")
   @Singular(value = "property", ignoreNullCollections = true)
-  private List<PropertiesDTO> properties;
+  private List<@Valid PropertiesDTO> properties;
 
   @JsonProperty(value ="id")
   @NonNull
   private String id;
 
   @JsonProperty(value ="address")
+  @Valid
   private AddressDTO address;
 
   @JsonProperty(value ="age")

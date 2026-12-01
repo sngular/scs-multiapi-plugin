@@ -9,11 +9,13 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiUnionFieldDTO.ApiUnionFieldDTOBuilder.class)
 public class ApiUnionFieldDTO {
 
   @JsonProperty(value ="defaultItem")
+  @Valid
   private ApiDefaultItemDTO defaultItem;
   @JsonProperty(value ="generatedFlag")
   private Boolean generatedFlag;
@@ -47,7 +49,7 @@ public class ApiUnionFieldDTO {
   @JsonProperty(value ="optionalUnion")
   private Boolean optionalUnion;
   @JsonProperty(value ="values")
-  private List<ApiTypeArrayDTO> values;
+  private List<@Valid ApiTypeArrayDTO> values;
 
   private ApiUnionFieldDTO(ApiUnionFieldDTOBuilder builder) {
     this.defaultItem = builder.defaultItem;

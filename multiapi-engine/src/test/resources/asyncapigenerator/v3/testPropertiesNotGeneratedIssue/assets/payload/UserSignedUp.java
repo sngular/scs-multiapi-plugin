@@ -1,6 +1,7 @@
 package com.sngular.scsplugin.notgeneratedproperties.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -9,6 +10,7 @@ import lombok.extern.jackson.Jacksonized;
 public class UserSignedUp {
 
   @JsonProperty(value ="details")
+  @Valid
   private UserDetails details;
 
   @JsonProperty(value ="id")

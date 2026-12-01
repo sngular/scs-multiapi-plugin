@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
 import com.sngular.multifileplugin.testcomplexanyof.model.exception.ModelClassException;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiTypeArrayDTO.ApiTypeArrayDTOBuilder.class)
 public class ApiTypeArrayDTO {
@@ -17,6 +18,7 @@ public class ApiTypeArrayDTO {
   @JsonProperty(value ="precision")
   private Integer precision;
   @JsonProperty(value ="defaultItem")
+  @Valid
   private ApiDefaultItemDTO defaultItem;
   @JsonProperty(value ="maximum")
   private Integer maximum;
@@ -104,7 +106,7 @@ public class ApiTypeArrayDTO {
   @JsonProperty(value ="mapSize")
   private Integer mapSize;
   @JsonProperty(value ="mapTypes")
-  private List<ApiTypeArrayDTO> mapTypes;
+  private List<@Valid ApiTypeArrayDTO> mapTypes;
   @JsonProperty(value ="format")
   private Integer format;
   @JsonProperty(value ="generatedFlag")
@@ -122,7 +124,7 @@ public class ApiTypeArrayDTO {
   @JsonProperty(value ="minItems")
   private Integer minItems;
   @JsonProperty(value ="values")
-  private List<ApiTypeArrayDTO> values;
+  private List<@Valid ApiTypeArrayDTO> values;
   @JsonProperty(value ="minimum")
   private Integer minimum;
   @JsonProperty(value ="numberEnum")

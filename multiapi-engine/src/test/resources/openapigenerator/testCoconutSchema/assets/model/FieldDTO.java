@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.ArrayList;
 import com.sngular.multifileplugin.testCoconutSchema.model.exception.ModelClassException;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -19,7 +20,7 @@ public class FieldDTO {
 
   @JsonProperty(value ="defaultItem")
   @Singular(value = "_defaultItem", ignoreNullCollections = true)
-  private List<FieldDTO> defaultItem;
+  private List<@Valid FieldDTO> defaultItem;
 
   @JsonProperty(value ="maximum")
   private Integer maximum;
@@ -134,7 +135,7 @@ public class FieldDTO {
 
   @JsonProperty(value ="mapTypes")
   @Singular(value = "mapType", ignoreNullCollections = true)
-  private List<FieldDTO> mapTypes;
+  private List<@Valid FieldDTO> mapTypes;
 
   @JsonProperty(value ="format")
   private String format;
@@ -162,7 +163,7 @@ public class FieldDTO {
 
   @JsonProperty(value ="values")
   @Singular(value = "value", ignoreNullCollections = true)
-  private List<FieldDTO> values;
+  private List<@Valid FieldDTO> values;
 
   @JsonProperty(value ="minimum")
   private Integer minimum;

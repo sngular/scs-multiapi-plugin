@@ -2,6 +2,7 @@ package com.sngular.multifileplugin.testRestrictionsSchema.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -50,12 +51,14 @@ public class SequenceFieldDTO {
   private String name;
 
   @JsonProperty(value ="initialValue")
+  @Valid
   private FieldDTO initialValue;
 
   @JsonProperty(value ="increment")
   private Integer increment;
 
   @JsonProperty(value ="property")
+  @Valid
   private FieldDTO property;
 
 

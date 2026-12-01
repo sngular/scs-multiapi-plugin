@@ -6,13 +6,16 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = CreateOrderDTO.CreateOrderDTOBuilder.class)
 public class CreateOrderDTO {
 
   @JsonProperty(value ="waiter")
+  @Valid
   private WaiterDTO waiter;
   @JsonProperty(value ="order")
+  @Valid
   private OrderDTO order;
 
   private CreateOrderDTO(CreateOrderDTOBuilder builder) {

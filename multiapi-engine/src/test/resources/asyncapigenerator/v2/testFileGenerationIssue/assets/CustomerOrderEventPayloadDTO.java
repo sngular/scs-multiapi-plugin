@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = CustomerOrderEventPayloadDTO.CustomerOrderEventPayloadDTOBuilder.class)
 public class CustomerOrderEventPayloadDTO {
@@ -56,6 +57,7 @@ public class CustomerOrderEventPayloadDTO {
     }
   }
   @JsonProperty(value ="customerOrder")
+  @Valid
   private CustomerOrderDTO customerOrder;
   @JsonProperty(value ="customerOrderId")
   private String customerOrderId;

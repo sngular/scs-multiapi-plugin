@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.HashMap;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = GadgetDTO.GadgetDTOBuilder.class)
 public class GadgetDTO {
@@ -52,6 +53,7 @@ public class GadgetDTO {
   @JsonProperty(value ="coords")
   private List<BigDecimal> coords;
   @JsonProperty(value ="owner")
+  @Valid
   private PersonDTO owner;
   @JsonProperty(value ="serial")
   private String serial;

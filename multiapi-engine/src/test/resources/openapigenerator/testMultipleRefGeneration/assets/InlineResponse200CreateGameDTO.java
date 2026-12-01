@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = InlineResponse200CreateGameDTO.InlineResponse200CreateGameDTOBuilder.class)
 public class InlineResponse200CreateGameDTO {
@@ -15,6 +16,7 @@ public class InlineResponse200CreateGameDTO {
   @JsonProperty(value ="code")
   private Integer code;
   @JsonProperty(value ="message")
+  @Valid
   private MessageDTO message;
 
   private InlineResponse200CreateGameDTO(InlineResponse200CreateGameDTOBuilder builder) {

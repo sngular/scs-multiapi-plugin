@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiObjectFieldDTO.ApiObjectFieldDTOBuilder.class)
 public class ApiObjectFieldDTO {
@@ -17,7 +18,7 @@ public class ApiObjectFieldDTO {
   @JsonProperty(value ="type")
   private String type;
   @JsonProperty(value ="properties")
-  private List<ApiTypeArrayDTO> properties;
+  private List<@Valid ApiTypeArrayDTO> properties;
   @JsonProperty(value ="defaultValues")
   private List<Object> defaultValues;
   @JsonProperty(value ="name")

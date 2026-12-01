@@ -3,6 +3,7 @@ package company.mail.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -15,6 +16,7 @@ public class MailRequestDTO {
   private String sender;
 
   @JsonProperty(value ="config")
+  @Valid
   private ConfigurationDTO config;
 
   @JsonProperty(value ="recipients")

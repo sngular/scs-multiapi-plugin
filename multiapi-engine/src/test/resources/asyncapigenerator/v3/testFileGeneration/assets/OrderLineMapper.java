@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import com.sngular.scsplugin.filegeneration.model.event.exception.ModelClassException;
 import com.sngular.scsplugin.filegeneration.model.event.customvalidator.NotNull;
 
@@ -15,7 +16,7 @@ import com.sngular.scsplugin.filegeneration.model.event.customvalidator.NotNull;
 public class OrderLineMapper {
 
   @JsonProperty(value ="products")
-  private List<OrderProductMapper> products;
+  private List<@Valid OrderProductMapper> products;
   @JsonProperty(value ="ref")
   @NotNull
   private final String ref;

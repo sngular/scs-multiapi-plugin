@@ -175,6 +175,10 @@ import ${packageModel}.customvalidator.Pattern;
       <#assign visited += "multipleOf,"  />
 import ${packageModel}.customvalidator.MultipleOf;
   </#if>
+  <#if field.dataType.containsModel() && !(visited?contains("valid"))>
+      <#assign visited += "valid," />
+import ${javaEEPackage}.validation.Valid;
+  </#if>
   <#if field.restrictions.uniqueItems?has_content && field.restrictions.uniqueItems == true && !(visited?contains("uniqueItems"))>
       <#assign visited += "uniqueItems," />
 import ${packageModel}.customvalidator.UniqueItems;
@@ -228,6 +232,9 @@ public class ${schema.className} {
   ${maxAnnotation}(maximum = "${field.restrictions.maximum}", exclusive = ${field.restrictions.exclusiveMaximum?string})
   </#if>
 </#if>
+<#if field.dataType.containsModel() && field.dataType.baseType != "array" && field.dataType.baseType != "map">
+  @Valid
+</#if>
 <#if field.restrictions.maxItems?has_content>
   @MaxItems(maximum = ${field.restrictions.maxItems?c})
 </#if>
@@ -259,11 +266,11 @@ public class ${schema.className} {
 <#if field.dataType.baseType == "array">
 <#assign singName>${calculateSingularSafeName (field.fieldName)}</#assign>
   @Singular(value = "${singName}", ignoreNullCollections = true)
-  private ${field.dataType} ${field.fieldName?uncap_first};
+  private ${field.dataType.validatedString} ${field.fieldName?uncap_first};
   <#elseif field.dataType.baseType == "map">
 <#assign singName>${calculateSingularSafeName (field.fieldName)}</#assign>
   @Singular("${singName}")
-  private ${field.dataType} ${field.fieldName?uncap_first};
+  private ${field.dataType.validatedString} ${field.fieldName?uncap_first};
 <#elseif field.dataType.baseType == "enum">
   private ${field.fieldName?cap_first} ${field.fieldName?uncap_first};
 
