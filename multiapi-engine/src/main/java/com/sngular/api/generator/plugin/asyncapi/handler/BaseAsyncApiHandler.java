@@ -9,9 +9,12 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -92,6 +95,8 @@ public abstract class BaseAsyncApiHandler {
   protected final List<String> processedClassnames = new ArrayList<>();
 
   protected final List<String> processedApiPackages = new ArrayList<>();
+
+  private final Set<OperationParameterObject> registeredOperationObjects = Collections.newSetFromMap(new IdentityHashMap<>());
 
   protected final Path baseDir;
 
@@ -256,15 +261,18 @@ public abstract class BaseAsyncApiHandler {
     return evaluated;
   }
 
-  protected void checkClassPackageDuplicate(final String className, final String apiPackage) {
+  // One check per generated class, not per operation: every operation of a role in a spec file lands in the same class.
+  protected void registerClass(final OperationParameterObject operationObject, final String defaultClassName) {
+    if (!registeredOperationObjects.add(operationObject)) {
+      return;
+    }
+    final String className = operationObject.getClassNamePostfix();
+    final String apiPackage = operationObject.getApiPackage();
     if (className != null && processedClassnames.contains(className)
         && apiPackage != null && processedApiPackages.contains(apiPackage)
         && processedClassnames.lastIndexOf(className) == processedApiPackages.lastIndexOf(apiPackage)) {
       throw new DuplicateClassException(className, apiPackage);
     }
-  }
-
-  protected void addProcessedClassesAndPackagesToGlobalVariables(final String className, final String apiPackage, final String defaultClassName) {
     processedClassnames.add(className != null ? className : defaultClassName);
     processedApiPackages.add(apiPackage != null ? apiPackage : DEFAULT_ASYNCAPI_API_PACKAGE);
   }

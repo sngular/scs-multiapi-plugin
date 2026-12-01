@@ -918,6 +918,7 @@ public class AsyncApiGeneratorFixtures {
     final String DEFAULT_EXCEPTION_API = DEFAULT_COMMON_FOLDER + "/exception";
 
     final List<String> expectedConsumerFiles = List.of(
+        ASSETS_PATH + "IAuditOperation.java",
         ASSETS_PATH + "ISubscribeOperation.java",
         ASSETS_PATH + "TestClassName.java"
     );

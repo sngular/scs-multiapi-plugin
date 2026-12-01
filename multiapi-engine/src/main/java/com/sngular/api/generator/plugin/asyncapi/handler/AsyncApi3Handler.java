@@ -128,21 +128,18 @@ public class AsyncApi3Handler extends BaseAsyncApiHandler {
     if (isValidOperation(fileParameter.getConsumer(), operationId, action, "receive", true)) {
       final var operationObject = fileParameter.getConsumer();
       operationObject.setFilePath(fileParameter.getFilePath());
-      checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
+      registerClass(operationObject, CONSUMER_CLASS_NAME);
       processSubscribeMethod(operationId, operation, operationObject, ymlParent, channelName, totalSchemas);
-      addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), CONSUMER_CLASS_NAME);
     } else if (isValidOperation(fileParameter.getSupplier(), operationId, action, "send", Objects.isNull(fileParameter.getStreamBridge()))) {
       final var operationObject = fileParameter.getSupplier();
       operationObject.setFilePath(fileParameter.getFilePath());
-      checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
+      registerClass(operationObject, SUPPLIER_CLASS_NAME);
       processSupplierMethod(operationId, operation, operationObject, ymlParent, channelName, totalSchemas);
-      addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), SUPPLIER_CLASS_NAME);
     } else if (isValidOperation(fileParameter.getStreamBridge(), operationId, action, "send", Objects.isNull(fileParameter.getSupplier()))) {
       final var operationObject = fileParameter.getStreamBridge();
       operationObject.setFilePath(fileParameter.getFilePath());
-      checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
+      registerClass(operationObject, STREAM_BRIDGE_CLASS_NAME);
       processStreamBridgeMethod(operationId, operation, operationObject, ymlParent, channelName, totalSchemas);
-      addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), STREAM_BRIDGE_CLASS_NAME);
     }
   }
 

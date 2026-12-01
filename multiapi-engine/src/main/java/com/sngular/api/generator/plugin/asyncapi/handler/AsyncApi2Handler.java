@@ -115,21 +115,18 @@ public class AsyncApi2Handler extends BaseAsyncApiHandler {
     if (isValidOperation(fileParameter.getConsumer(), operationId, channel, SUBSCRIBE, true)) {
       final var operationObject = fileParameter.getConsumer();
       operationObject.setFilePath(fileParameter.getFilePath());
-      checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
+      registerClass(operationObject, CONSUMER_CLASS_NAME);
       processSubscribeMethod(operationId, channelPayload, operationObject, ymlParent, entry.getKey(), totalSchemas);
-      addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), CONSUMER_CLASS_NAME);
     } else if (isValidOperation(fileParameter.getSupplier(), operationId, channel, PUBLISH, Objects.isNull(fileParameter.getStreamBridge()))) {
       final var operationObject = fileParameter.getSupplier();
       operationObject.setFilePath(fileParameter.getFilePath());
-      checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
+      registerClass(operationObject, SUPPLIER_CLASS_NAME);
       processSupplierMethod(operationId, channelPayload, operationObject, ymlParent, entry.getKey(), totalSchemas);
-      addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), SUPPLIER_CLASS_NAME);
     } else if (isValidOperation(fileParameter.getStreamBridge(), operationId, channel, PUBLISH, Objects.isNull(fileParameter.getSupplier()))) {
       final var operationObject = fileParameter.getStreamBridge();
       operationObject.setFilePath(fileParameter.getFilePath());
-      checkClassPackageDuplicate(operationObject.getClassNamePostfix(), operationObject.getApiPackage());
+      registerClass(operationObject, STREAM_BRIDGE_CLASS_NAME);
       processStreamBridgeMethod(operationId, channelPayload, operationObject, ymlParent, entry.getKey(), totalSchemas);
-      addProcessedClassesAndPackagesToGlobalVariables(operationObject.getClassNamePostfix(), operationObject.getApiPackage(), STREAM_BRIDGE_CLASS_NAME);
     }
   }
 
