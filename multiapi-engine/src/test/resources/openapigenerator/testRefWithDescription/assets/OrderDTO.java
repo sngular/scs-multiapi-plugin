@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = OrderDTO.OrderDTOBuilder.class)
 public class OrderDTO {
@@ -13,8 +14,10 @@ public class OrderDTO {
   @JsonProperty(value ="id")
   private String id;
   @JsonProperty(value ="customer")
+  @Valid
   private CustomerDTO customer;
   @JsonProperty(value ="shippingAddress")
+  @Valid
   private AddressDTO shippingAddress;
 
   private OrderDTO(OrderDTOBuilder builder) {

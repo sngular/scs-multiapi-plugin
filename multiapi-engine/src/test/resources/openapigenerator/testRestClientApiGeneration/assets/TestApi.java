@@ -1,6 +1,7 @@
 package com.sngular.multifileplugin.restclient;
 
 import java.time.LocalDateTime;
+import org.springframework.core.io.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -169,6 +170,38 @@ public class TestApi {
 
     ParameterizedTypeReference<Void> localVarReturnType = new ParameterizedTypeReference<Void>() {};
     return apiRestClient.invokeAPI(basePath,"/test/{testId}", HttpMethod.DELETE, uriVariables, queryParams, postBody, headerParams, cookieParams, formParams, localVarAccept, localVarContentType, localVarAuthNames, localVarReturnType);
+  }
+
+  /**
+   * GET /test/{testId}/pdf: Download a test as PDF
+   * @param testId The id of the test (required)
+   * @return The test as a PDF document; (status code 200)
+   * @throws RestClientException if an error occurs while attempting to invoke the API
+   */
+  public Resource downloadTestPdf(String testId) throws RestClientException {
+    return downloadTestPdfWithHttpInfo(testId).getBody();
+  }
+
+  public ResponseEntity<Resource> downloadTestPdfWithHttpInfo(String testId) throws RestClientException {
+
+    Object postBody = null;
+    final Map<String, Object> uriVariables = new HashMap<String, Object>();
+
+    uriVariables.put("testId",  testId);
+    final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+    final HttpHeaders headerParams = new HttpHeaders();
+    final MultiValueMap<String, String> cookieParams = new LinkedMultiValueMap<String, String>();
+    final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+    final String[] localVarAccepts = {"application/pdf"};
+    final List<MediaType> localVarAccept = apiRestClient.selectHeaderAccept(localVarAccepts);
+    final String[] localVarContentTypes = {};
+    final MediaType localVarContentType = apiRestClient.selectHeaderContentType(localVarContentTypes);
+
+    String[] localVarAuthNames = new String[] {"BasicAuth"};
+
+    ParameterizedTypeReference<Resource> localVarReturnType = new ParameterizedTypeReference<Resource>() {};
+    return apiRestClient.invokeAPI(basePath,"/test/{testId}/pdf", HttpMethod.GET, uriVariables, queryParams, postBody, headerParams, cookieParams, formParams, localVarAccept, localVarContentType, localVarAuthNames, localVarReturnType);
   }
 
 }

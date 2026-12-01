@@ -1,22 +1,23 @@
 package com.sngular.multifileplugin.testapi.model.customvalidator;
 
-import java.util.Objects;
+import java.math.BigDecimal;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class MultipleOfValidator implements ConstraintValidator<MultipleOf, Integer> {
+public class MultipleOfValidator implements ConstraintValidator<MultipleOf, Number> {
 
-  private int multiple;
+  private BigDecimal multiple;
 
   @Override
   public void initialize(final MultipleOf constraintAnnotation) {
     ConstraintValidator.super.initialize(constraintAnnotation);
-    this.multiple = Integer.parseInt(constraintAnnotation.multiple());
+    this.multiple = new BigDecimal(constraintAnnotation.multiple());
   }
 
   @Override
-  public boolean isValid(final Integer value, final ConstraintValidatorContext constraintValidatorContext) {
-    return value.intValue() % multiple == 0;
+  public boolean isValid(final Number value, final ConstraintValidatorContext constraintValidatorContext) {
+    // toString keeps the decimal a double prints (0.1, not 0.1000000000000000055...), and compareTo ignores scale (0.00 == 0).
+    return value == null || new BigDecimal(value.toString()).remainder(multiple).compareTo(BigDecimal.ZERO) == 0;
   }
 }

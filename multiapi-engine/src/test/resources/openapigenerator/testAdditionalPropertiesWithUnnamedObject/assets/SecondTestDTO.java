@@ -3,6 +3,7 @@ package com.sngular.multifileplugin.testadditionalpropertiesWithUnnamedObject.mo
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Map;
 import java.util.HashMap;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Singular;
@@ -14,7 +15,7 @@ public class SecondTestDTO {
 
   @JsonProperty(value ="additionalProperties")
   @Singular("additionalProperty")
-  private Map<String, EnumSchemaDTO> additionalProperties;
+  private Map<String, @Valid EnumSchemaDTO> additionalProperties;
 
   @JsonProperty(value ="id")
   @NonNull

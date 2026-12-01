@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -16,6 +17,7 @@ public class UnionFieldDTO {
   private Boolean mandatory;
 
   @JsonProperty(value ="defaultItem")
+  @Valid
   private FieldDTO defaultItem;
 
   @JsonProperty(value ="generatedFlag")
@@ -57,7 +59,7 @@ public class UnionFieldDTO {
 
   @JsonProperty(value ="values")
   @Singular(value = "value", ignoreNullCollections = true)
-  private List<FieldDTO> values;
+  private List<@Valid FieldDTO> values;
 
 
   @Builder

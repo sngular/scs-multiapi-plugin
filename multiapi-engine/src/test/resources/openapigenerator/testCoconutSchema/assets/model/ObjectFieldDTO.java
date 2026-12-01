@@ -3,6 +3,7 @@ package com.sngular.multifileplugin.testCoconutSchema.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -20,7 +21,7 @@ public class ObjectFieldDTO {
 
   @JsonProperty(value ="properties")
   @Singular(value = "property", ignoreNullCollections = true)
-  private List<FieldDTO> properties;
+  private List<@Valid FieldDTO> properties;
 
   @JsonProperty(value ="defaultValues")
   @Singular(value = "defaultValue", ignoreNullCollections = true)

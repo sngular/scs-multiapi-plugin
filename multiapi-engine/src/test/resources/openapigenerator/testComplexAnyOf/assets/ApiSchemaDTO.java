@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.ArrayList;
 import com.sngular.multifileplugin.testcomplexanyof.model.exception.ModelClassException;
 import com.sngular.multifileplugin.testcomplexanyof.model.customvalidator.NotNull;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiSchemaDTO.ApiSchemaDTOBuilder.class)
 public class ApiSchemaDTO {
@@ -28,7 +29,7 @@ public class ApiSchemaDTO {
   @NotNull
   private final String subjectName;
   @JsonProperty(value ="requiredFields")
-  private List<ApiTypeArrayDTO> requiredFields;
+  private List<@Valid ApiTypeArrayDTO> requiredFields;
 
   private ApiSchemaDTO(ApiSchemaDTOBuilder builder) {
     this.type = builder.type;

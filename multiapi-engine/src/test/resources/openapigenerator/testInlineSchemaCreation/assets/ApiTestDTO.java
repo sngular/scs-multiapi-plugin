@@ -8,11 +8,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiTestDTO.ApiTestDTOBuilder.class)
 public class ApiTestDTO {
 
   @JsonProperty(value ="testProcessor")
+  @Valid
   private ApiTestProcessorDTO testProcessor;
   @JsonProperty(value ="description")
   private String description;
@@ -21,7 +23,7 @@ public class ApiTestDTO {
   @JsonProperty(value ="name")
   private String name;
   @JsonProperty(value ="testTypeList")
-  private List<ApiTestTypeDTO> testTypeList;
+  private List<@Valid ApiTestTypeDTO> testTypeList;
   @JsonProperty(value ="id")
   private Integer id;
   @JsonProperty(value ="priority")

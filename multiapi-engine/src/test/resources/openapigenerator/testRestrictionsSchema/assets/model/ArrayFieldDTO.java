@@ -3,6 +3,9 @@ package com.sngular.multifileplugin.testRestrictionsSchema.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.ArrayList;
+import com.sngular.multifileplugin.testRestrictionsSchema.model.customvalidator.MaxItems;
+import com.sngular.multifileplugin.testRestrictionsSchema.model.customvalidator.MinItems;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -33,12 +36,14 @@ public class ArrayFieldDTO {
   private Integer minItems;
 
   @JsonProperty(value ="values")
+  @MaxItems(maximum = 10)
+  @MinItems(minimum = 1)
   @Singular(value = "value", ignoreNullCollections = true)
-  private List<FieldDTO> values;
+  private List<@Valid FieldDTO> values;
 
   @JsonProperty(value ="defaultValue")
   @Singular(value = "_defaultValue", ignoreNullCollections = true)
-  private List<FieldDTO> defaultValue;
+  private List<@Valid FieldDTO> defaultValue;
 
 
   @Builder

@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiMapFieldDTO.ApiMapFieldDTOBuilder.class)
 public class ApiMapFieldDTO {
@@ -23,7 +24,7 @@ public class ApiMapFieldDTO {
   @JsonProperty(value ="mapSize")
   private Integer mapSize;
   @JsonProperty(value ="mapTypes")
-  private List<ApiTypeArrayDTO> mapTypes;
+  private List<@Valid ApiTypeArrayDTO> mapTypes;
 
   private ApiMapFieldDTO(ApiMapFieldDTOBuilder builder) {
     this.keyType = builder.keyType;

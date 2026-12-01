@@ -1,6 +1,7 @@
 package com.sngular.multifileplugin.testsimplebuild.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -9,21 +10,26 @@ import lombok.extern.jackson.Jacksonized;
 public class PolicyClaimDTO {
 
   @JsonProperty(value ="proofOfDeliveryDocument")
+  @Valid
   private DocumentDTO proofOfDeliveryDocument;
 
   @JsonProperty(value ="invoiceDocument")
+  @Valid
   private DocumentDTO invoiceDocument;
 
   @JsonProperty(value ="claimKind")
   private String claimKind;
 
   @JsonProperty(value ="merchantContactDetails")
+  @Valid
   private ContactDTO merchantContactDetails;
 
   @JsonProperty(value ="claimDocument")
+  @Valid
   private DocumentDTO claimDocument;
 
   @JsonProperty(value ="debtorContactDetails")
+  @Valid
   private ContactDTO debtorContactDetails;
 
 

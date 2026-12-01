@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
 import java.math.BigDecimal;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = OrderDTO.OrderDTOBuilder.class)
 public class OrderDTO {
@@ -18,7 +19,7 @@ public class OrderDTO {
   @JsonProperty(value ="amount")
   private BigDecimal amount;
   @JsonProperty(value ="new")
-  private List<OrderLineDTO> _new;
+  private List<@Valid OrderLineDTO> _new;
   @JsonProperty(value ="ref")
   private String ref;
 

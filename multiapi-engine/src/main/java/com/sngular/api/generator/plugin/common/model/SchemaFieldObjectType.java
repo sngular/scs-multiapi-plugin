@@ -119,6 +119,25 @@ public class SchemaFieldObjectType {
     parentType.innerType = type;
   }
 
+  // True when this type, or the element/value type of a list or map, is a generated model class: Bean Validation
+  // only checks its constraints when the field is marked @Valid.
+  @SuppressWarnings("unused") // This method is invoked by templates
+  public boolean containsModel() {
+    return !TypeConstants.ALL_TYPES.contains(baseType) && !TypeConstants.MAP.equals(baseType)
+           || Objects.nonNull(innerType) && innerType.containsModel();
+  }
+
+  // The field type with @Valid on the list elements or map values that are models: List<@Valid Foo>. Bean Validation
+  // cascades into them that way (a @Valid on the List itself is deprecated since Hibernate Validator 9).
+  @SuppressWarnings("unused") // This method is invoked by templates
+  public String getValidatedString() {
+    if (Objects.isNull(innerType) || !TypeConstants.ARRAY.equals(baseType) && !TypeConstants.MAP.equals(baseType)) {
+      return toString();
+    }
+    final String inner = innerType.getValidatedString();
+    return TYPE_MAPPINGS.get(baseType).replace("?", innerType.containsModel() ? "@Valid " + inner : inner);
+  }
+
   public boolean containsType(final String type) {
     return type.equalsIgnoreCase(baseType) || Objects.nonNull(innerType) && innerType.containsType(type);
   }

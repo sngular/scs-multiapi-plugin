@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = OrderDTO.OrderDTOBuilder.class)
 public class OrderDTO {
@@ -17,7 +18,7 @@ public class OrderDTO {
   @JsonProperty(value ="amount")
   private String amount;
   @JsonProperty(value ="lines")
-  private List<OrderLineDTO> lines;
+  private List<@Valid OrderLineDTO> lines;
   @JsonProperty(value ="ref")
   private String ref;
 

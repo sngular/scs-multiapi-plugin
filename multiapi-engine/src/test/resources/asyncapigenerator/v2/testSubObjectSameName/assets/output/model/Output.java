@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = Output.OutputBuilder.class)
 public class Output {
@@ -96,6 +97,7 @@ public class Output {
     }
   }
   @JsonProperty(value ="data")
+  @Valid
   private Data data;
 
   private Output(OutputBuilder builder) {

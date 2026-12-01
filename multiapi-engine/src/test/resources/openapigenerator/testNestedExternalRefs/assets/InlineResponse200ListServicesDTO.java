@@ -1,6 +1,7 @@
 package com.sngular.multifileplugin.testnestedexternalref.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -12,6 +13,7 @@ public class InlineResponse200ListServicesDTO {
   private String service_id;
 
   @JsonProperty(value ="service_type")
+  @Valid
   private Service_typeDTO service_type;
 
 

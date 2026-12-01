@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiSequenceFieldDTO.ApiSequenceFieldDTOBuilder.class)
 public class ApiSequenceFieldDTO {
@@ -18,7 +19,7 @@ public class ApiSequenceFieldDTO {
   @JsonProperty(value ="type")
   private String type;
   @JsonProperty(value ="properties")
-  private List<ApiTypeArrayDTO> properties;
+  private List<@Valid ApiTypeArrayDTO> properties;
   @JsonProperty(value ="defaultValues")
   private List<Object> defaultValues;
   @JsonProperty(value ="seqEnum")

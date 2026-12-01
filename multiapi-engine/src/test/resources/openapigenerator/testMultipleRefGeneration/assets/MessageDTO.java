@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = MessageDTO.MessageDTOBuilder.class)
 public class MessageDTO {
@@ -13,6 +14,7 @@ public class MessageDTO {
   @JsonProperty(value ="description")
   private String description;
   @JsonProperty(value ="message")
+  @Valid
   private MessageDTO message;
 
   private MessageDTO(MessageDTOBuilder builder) {

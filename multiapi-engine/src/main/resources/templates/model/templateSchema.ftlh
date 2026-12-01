@@ -192,6 +192,10 @@ import ${packageModel}.customvalidator.MultipleOf;
       <#assign visited += "notNull," />
 import ${packageModel}.customvalidator.NotNull;
     </#if>
+    <#if field.dataType.containsModel() && !(visited?contains("valid"))>
+      <#assign visited += "valid," />
+import ${javaEEPackage}.validation.Valid;
+    </#if>
     <#if field.restrictions.uniqueItems?has_content && field.restrictions.uniqueItems == true && !(visited?contains("uniqueItems"))>
       <#assign visited += "uniqueItems," />
 import ${packageModel}.customvalidator.UniqueItems;
@@ -230,6 +234,9 @@ public class ${schema.className} {
   ${maxAnnotation}(maximum = "${field.restrictions.maximum}", exclusive = ${field.restrictions.exclusiveMaximum?string})
   </#if>
   </#if>
+  <#if field.dataType.containsModel() && field.dataType.baseType != "array" && field.dataType.baseType != "map">
+  @Valid
+  </#if>
   <#if field.restrictions.maxItems?has_content>
   @MaxItems(maximum = ${field.restrictions.maxItems?c})
   </#if>
@@ -259,9 +266,9 @@ public class ${schema.className} {
   @NotNull
   </#if>
   <#if field.dataType.baseType == "array">
-  private ${requireFinal (field)}${field.dataType} ${calculateSafeName (field.fieldName, ";")}
+  private ${requireFinal (field)}${field.dataType.validatedString} ${calculateSafeName (field.fieldName, ";")}
   <#elseif field.dataType.baseType == "map">
-  private ${requireFinal (field)}${field.dataType} ${calculateSafeName (field.fieldName, ";")}
+  private ${requireFinal (field)}${field.dataType.validatedString} ${calculateSafeName (field.fieldName, ";")}
   <#elseif field.dataType.baseType == "enum">
   private ${requireFinal (field)}${field.fieldName?cap_first} ${calculateSafeName (field.fieldName, ";")}
   public enum ${field.fieldName?cap_first} {

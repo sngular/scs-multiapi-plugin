@@ -6,6 +6,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.ArrayList;
 import com.sngular.multifileplugin.testRestrictionsSchema.model.exception.ModelClassException;
+import javax.validation.Valid;
+import com.sngular.multifileplugin.testRestrictionsSchema.model.customvalidator.MaxItems;
+import com.sngular.multifileplugin.testRestrictionsSchema.model.customvalidator.MinItems;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -21,6 +24,7 @@ public class FieldValueDTO {
   private Integer precision;
 
   @JsonProperty(value ="defaultItem")
+  @Valid
   private FieldDTO defaultItem;
 
   @JsonProperty(value ="maximum")
@@ -49,6 +53,7 @@ public class FieldValueDTO {
   private Boolean optionalUnion;
 
   @JsonProperty(value ="initialValue")
+  @Valid
   private FieldDTO initialValue;
 
   @JsonProperty(value ="flagExclusiveMinimum")
@@ -61,6 +66,7 @@ public class FieldValueDTO {
   private String defaultValue;
 
   @JsonProperty(value ="property")
+  @Valid
   private FieldDTO property;
 
   @JsonProperty(value ="enumValues")
@@ -135,7 +141,7 @@ public class FieldValueDTO {
 
   @JsonProperty(value ="mapTypes")
   @Singular(value = "mapType", ignoreNullCollections = true)
-  private List<FieldDTO> mapTypes;
+  private List<@Valid FieldDTO> mapTypes;
 
   @JsonProperty(value ="format")
   private String format;
@@ -162,8 +168,10 @@ public class FieldValueDTO {
   private Integer minItems;
 
   @JsonProperty(value ="values")
+  @MaxItems(maximum = 10)
+  @MinItems(minimum = 1)
   @Singular(value = "value", ignoreNullCollections = true)
-  private List<FieldDTO> values;
+  private List<@Valid FieldDTO> values;
 
   @JsonProperty(value ="minimum")
   private Integer minimum;

@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.ArrayList;
 import com.sngular.multifileplugin.testcomplexanyof.model.exception.ModelClassException;
+import javax.validation.Valid;
 
 @JsonDeserialize(builder = ApiDefaultItemDTO.ApiDefaultItemDTOBuilder.class)
 public class ApiDefaultItemDTO {
@@ -27,6 +28,7 @@ public class ApiDefaultItemDTO {
   @JsonProperty(value ="increment")
   private Integer increment;
   @JsonProperty(value ="unionField")
+  @Valid
   private ApiUnionFieldDTO unionField;
   @JsonProperty(value ="keyType")
   private String keyType;
@@ -79,7 +81,7 @@ public class ApiDefaultItemDTO {
   @JsonProperty(value ="mapSize")
   private Integer mapSize;
   @JsonProperty(value ="mapTypes")
-  private List<ApiTypeArrayDTO> mapTypes;
+  private List<@Valid ApiTypeArrayDTO> mapTypes;
   @JsonProperty(value ="format")
   private Integer format;
   @JsonProperty(value ="maxLength")
@@ -95,7 +97,7 @@ public class ApiDefaultItemDTO {
   @JsonProperty(value ="minItems")
   private Integer minItems;
   @JsonProperty(value ="values")
-  private List<ApiTypeArrayDTO> values;
+  private List<@Valid ApiTypeArrayDTO> values;
   @JsonProperty(value ="minimum")
   private Integer minimum;
   @JsonProperty(value ="numberEnum")

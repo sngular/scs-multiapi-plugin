@@ -2,6 +2,7 @@ package com.sngular.multifileplugin.testCreateBasicDTO.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
@@ -19,6 +20,7 @@ public class TestDTO {
   private String id;
 
   @JsonProperty(value ="address")
+  @Valid
   private AddressDTO address;
 
   @JsonProperty(value ="age")

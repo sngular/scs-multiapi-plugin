@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.HashMap;
+import javax.validation.Valid;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
@@ -20,6 +21,7 @@ public class ConfigurationDTO {
   private Integer numberToGenerate;
 
   @JsonProperty(value ="schema")
+  @Valid
   private SchemaDTO schema;
 
 

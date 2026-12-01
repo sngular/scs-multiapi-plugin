@@ -1,5 +1,6 @@
 package com.sngular.multifileplugin.webclientapi;
 
+import org.springframework.core.io.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,6 +153,49 @@ public class TestApi {
   public Mono<ResponseEntity<ApiTestInfoDTO>> showTestByIdWithHttpInfo(Integer testId) throws WebClientResponseException {
     ParameterizedTypeReference<ApiTestInfoDTO> localVarReturnType = new ParameterizedTypeReference<ApiTestInfoDTO>() {};
     return showTestByIdRequestCreation(testId).toEntity(localVarReturnType);
+  }
+
+  /**
+   * GET /test/{testId}/pdf: Download a test as PDF
+   * @param testId The id of the test true
+   * @return The test as a PDF document; (status code 200)
+   * @throws WebClientResponseException if an error occurs while attempting to invoke the API
+   */
+  private ResponseSpec downloadTestPdfRequestCreation(String testId) throws WebClientResponseException {
+    Object postBody = null;
+    final Map<String, Object> pathParams = new HashMap<String, Object>();
+
+    pathParams.put("testId",  testId);
+    final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+    final HttpHeaders headerParams = new HttpHeaders();
+    final MultiValueMap<String, String> cookieParams = new LinkedMultiValueMap<String, String>();
+    final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+    final String[] localVarAccepts = {"application/pdf"};
+    final List<MediaType> localVarAccept = apiWebClient.selectHeaderAccept(localVarAccepts);
+    final String[] localVarContentTypes = {};
+    final MediaType localVarContentType = apiWebClient.selectHeaderContentType(localVarContentTypes);
+
+    String[] localVarAuthNames = new String[] {"BasicAuth"};
+
+    ParameterizedTypeReference<Resource> localVarReturnType = new ParameterizedTypeReference<Resource>() {};
+    return apiWebClient.invokeAPI(basePath,"/test/{testId}/pdf", HttpMethod.GET, pathParams, queryParams, postBody, headerParams, cookieParams, formParams, localVarAccept, localVarContentType, localVarAuthNames, localVarReturnType);
+
+  }
+
+  /**
+   * GET /test/{testId}/pdf: Download a test as PDF
+   * @param testId The id of the test (required)
+   * @return The test as a PDF document; (status code 200)
+   * @throws WebClientResponseException if an error occurs while attempting to invoke the API
+   */
+  public Mono<Resource> downloadTestPdf(String testId) throws WebClientResponseException {
+    ParameterizedTypeReference<Resource> localVarReturnType = new ParameterizedTypeReference<Resource>() {};
+    return downloadTestPdfRequestCreation(testId).bodyToMono(localVarReturnType);
+  }
+
+  public Mono<ResponseEntity<Resource>> downloadTestPdfWithHttpInfo(String testId) throws WebClientResponseException {
+    ParameterizedTypeReference<Resource> localVarReturnType = new ParameterizedTypeReference<Resource>() {};
+    return downloadTestPdfRequestCreation(testId).toEntity(localVarReturnType);
   }
 
 }
