@@ -81,7 +81,9 @@ class AsyncApiGeneratorTest {
         Arguments.of("TestSubObjectSameName", AsyncApiGeneratorFixtures.TEST_SUB_OBJECT_SAME_NAME,
             AsyncApiGeneratorFixtures.validateTestSubObjectSameName()),
         Arguments.of("TestReferenceFromLocalIssue", AsyncApiGeneratorFixtures.TEST_REFERENCE_FROM_LOCAL_ISSUE,
-            AsyncApiGeneratorFixtures.validateTestReferenceFromLocalIssue()));
+            AsyncApiGeneratorFixtures.validateTestReferenceFromLocalIssue()),
+        Arguments.of("TestReferenceAllOf", AsyncApiGeneratorFixtures.TEST_REFERENCE_ALL_OF,
+            AsyncApiGeneratorFixtures.validateReferenceAllOf()));
   }
 
   @ParameterizedTest(name = "Test {index} - Process File Spec for case {0}")

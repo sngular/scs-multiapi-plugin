@@ -47,6 +47,11 @@ public final class ModelBuilder {
   /** Rendered types that say nothing about the value they hold, as a template would print them. */
   private static final Set<String> FREE_FORM_TYPES = Set.of("Object", "List<Object>", "Map<String, Object>");
 
+  /** Rendered types of the values that carry no structure to narrow, as opposed to a model type. */
+  private static final Set<String> SCALAR_TYPES = Set.of(
+      "String", "Integer", "Long", "Double", "Float", "BigDecimal", "Boolean", "byte[]",
+      "LocalDate", "LocalDateTime", "ZonedDateTime", "OffsetDateTime");
+
   private static final Map<String, SchemaObject> cachedSchemas = new HashMap<>();
 
   private ModelBuilder() {
@@ -220,8 +225,14 @@ public final class ModelBuilder {
       fieldObjectArrayList.add(processEnumField(resolveFieldName(schema, nameSchema), schema, specFile, ApiTool.getEnumValues(schema), schema));
     } else if (ApiTool.hasRef(schema)) {
       final var refSchema = totalSchemas.get(MapperUtil.getRefSchemaKey(schema));
-      ApiTool.getProperties(refSchema).forEachRemaining(processProperties(buildingSchema, totalSchemas, compositedSchemas, fieldObjectArrayList, specFile, refSchema, antiLoopList,
-                                                                          baseDir));
+      if (Objects.nonNull(refSchema) && ApiTool.isComposed(refSchema)) {
+        // The referenced schema is itself an allOf/anyOf/oneOf, so its fields come from its members
+        // (one of which may be another $ref), not from a 'properties' node it does not have.
+        fieldObjectArrayList.addAll(getFields(buildingSchema, totalSchemas, refSchema, specFile, compositedSchemas, antiLoopList, nameSchema, baseDir));
+      } else {
+        ApiTool.getProperties(refSchema).forEachRemaining(processProperties(buildingSchema, totalSchemas, compositedSchemas, fieldObjectArrayList, specFile, refSchema, antiLoopList,
+                                                                            baseDir));
+      }
     } else if (ApiTool.isInlineObject(schema)) {
       schema.fields().forEachRemaining(processProperties(nameSchema, totalSchemas, compositedSchemas, fieldObjectArrayList, specFile, schema, antiLoopList, baseDir));
     } else {
@@ -368,8 +379,8 @@ public final class ModelBuilder {
       final var typeName = MapperUtil.getRefSchemaName(fieldBody, fieldName);
       var refSchema = totalSchemas.get(MapperUtil.getRefSchemaKey(fieldBody));
       if (!antiLoopList.contains(typeName) && Objects.nonNull(refSchema) && ApiTool.hasType(refSchema)
-          && ApiTool.hasItems(refSchema) || ApiTool.getRefValue(fieldBody).contains(fieldName)) {
-        if (antiLoopList.contains(typeName) && ApiTool.getRefValue(fieldBody).contains(fieldName)) {
+          && ApiTool.hasItems(refSchema) || typeName.equals(fieldName)) {
+        if (antiLoopList.contains(typeName) && typeName.equals(fieldName)) {
           fieldObjectArrayList.add(SchemaFieldObject
                                        .builder()
                                        .baseName(fieldName)
@@ -895,11 +906,26 @@ public final class ModelBuilder {
   private static void mergeAllOfMember(final Set<SchemaFieldObject> gatheredFields, final Set<SchemaFieldObject> memberFields) {
     for (final var memberField : memberFields) {
       gatheredFields.stream()
-                    .filter(gathered -> gathered.equals(memberField) && isFreeForm(gathered) && !isFreeForm(memberField))
+                    .filter(gathered -> gathered.equals(memberField) && isLessSpecific(gathered, memberField))
                     .findFirst()
                     .ifPresent(gatheredFields::remove);
       gatheredFields.add(memberField);
     }
+  }
+
+  /**
+   * Tells whether a gathered field is a looser declaration of the same property than the one an
+   * {@code allOf} member declares: a free-form value, or a scalar, is less specific than a model
+   * the same property references. Such a redeclaration narrows the value, so it replaces the
+   * gathered field; otherwise the first declaration is kept.
+   */
+  private static boolean isLessSpecific(final SchemaFieldObject gathered, final SchemaFieldObject member) {
+    return isFreeForm(gathered) && !isFreeForm(member)
+           || isScalar(gathered) && !isScalar(member) && !isFreeForm(member);
+  }
+
+  private static boolean isScalar(final SchemaFieldObject field) {
+    return SCALAR_TYPES.contains(Objects.toString(field.getDataType(), ""));
   }
 
   /**

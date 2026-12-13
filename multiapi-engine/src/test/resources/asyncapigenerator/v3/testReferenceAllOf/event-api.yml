@@ -1,0 +1,41 @@
+asyncapi: 3.0.0
+info:
+  title: Referencing allOf
+  version: 1.0.0
+channels:
+  inbound:
+    address: inbound
+    messages:
+      someMessage:
+        $ref: "#/components/messages/someMessage"
+operations:
+  receiveSomeMessage:
+    action: receive
+    channel:
+      $ref: "#/channels/inbound"
+    messages:
+      - $ref: "#/channels/inbound/messages/someMessage"
+components:
+  messages:
+    someMessage:
+      name: SomeMessage
+      contentType: "application/json"
+      payload:
+        $ref: '#/components/schemas/SomeMessage'
+  schemas:
+    SomeMessage:
+      allOf:
+        - $ref: ./schemas/common-message.schema.json
+        - type: object
+          properties:
+            type:
+              type: string
+              const: 'SomeData'
+            data:
+              $ref: '#/components/schemas/SomeMessageData'
+          required: [ type, data ]
+    SomeMessageData:
+      type: object
+      properties:
+        value:
+          type: string

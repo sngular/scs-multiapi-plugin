@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Identifies the event.",
+      "$ref": "#/$defs/iddef"
+    },
+    "type": {
+      "description": "Type of the event.",
+      "$ref": "#/$defs/iddef"
+    },
+    "data": {
+      "description": "Message payload",
+      "type": ["string", "object", "array"]
+    }
+  },
+  "required": ["id"],
+  "$defs": {
+    "iddef": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

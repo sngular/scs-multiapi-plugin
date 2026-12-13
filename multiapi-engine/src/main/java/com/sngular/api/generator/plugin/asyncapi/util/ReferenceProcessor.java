@@ -80,9 +80,13 @@ public final class ReferenceProcessor {
           checkReference(node, returnNode);
         } else {
           returnNode = node;
+          checkReference(node, returnNode);
         }
       } else {
         returnNode = node;
+        // A whole external file may still hold local references (e.g. a schema using `$defs`), which
+        // have to be registered in the schema map before the file is used to model its properties.
+        checkReference(node, returnNode);
       }
     } else if (path.endsWith(AVSC)) {
       returnNode = ApiTool.nodeFromFile(ymlParent, path, FactoryTypeEnum.AVRO);
