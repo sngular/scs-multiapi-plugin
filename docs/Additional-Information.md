@@ -42,7 +42,9 @@ the contracts as an artifact and point each consumer at its coordinates.
 | --- | --- | --- |
 | REST API generation | ✅ | ❌ |
 | Message producers and consumers | ❌ | ✅ |
-| Kafka and RabbitMQ bindings | ❌ | ✅ |
+| AsyncAPI 3.0 and Avro schemas | ❌ | ✅ |
+| Kafka bindings and Springwolf annotations | ❌ | ✅ |
+| Streaming endpoints (NDJSON / JSON Lines) | ✅ | ❌ |
 | Validation annotations | ✅ | ✅ |
 | Lombok support | ✅ | ✅ |
 | Reactive types | ✅ | ✅ |
