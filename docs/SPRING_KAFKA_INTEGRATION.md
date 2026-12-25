@@ -6,8 +6,14 @@ This guide explains how to integrate the SCS MultiAPI Plugin with Spring-Kafka t
 
 The plugin generates three types of classes for AsyncAPI specifications:
 1. **Consumer** classes with `@Bean` methods returning `Consumer<T>`
-2. **Supplier** classes with `@Bean` methods returning `Supplier<T>`  
+2. **Supplier** classes with `@Bean` methods returning `Supplier<T>`
 3. **StreamBridge** classes for direct message publishing
+
+By default the generated code targets **Spring Cloud Stream**, which binds your
+operations to Kafka (or another binder). If your application already uses
+**Spring Kafka** directly, you can implement the generated interfaces as Spring
+beans and publish with a `KafkaTemplate` instead. Both approaches are shown
+below; pick one publishing path per operation so messages are not sent twice.
 
 ## Quick Example
 
@@ -58,7 +64,7 @@ components:
 <plugin>
   <groupId>com.sngular</groupId>
   <artifactId>scs-multiapi-maven-plugin</artifactId>
-  <version>6.7.8</version>
+  <version>8.6.0</version>
   <executions>
     <execution>
       <phase>generate-sources</phase>
@@ -90,7 +96,7 @@ components:
 **Gradle (`build.gradle`)**:
 ```groovy
 plugins {
-  id 'com.sngular.scs-multiapi-gradle-plugin' version '6.7.8'
+  id 'com.sngular.scs-multiapi-gradle-plugin' version '8.6.0'
 }
 
 asyncapimodel {
@@ -298,17 +304,70 @@ public class OrderService {
 }
 ```
 
-## Comparison: Supplier vs StreamBridge
+### Option 3: Direct Spring Kafka (`KafkaTemplate`)
 
-| Feature | Supplier | StreamBridge |
-|---------|----------|--------------|
-| Use case | Request-reply or periodic publishing | Direct control publishing |
-| Binding | Spring Cloud Stream binds automatically | Manual topic specification |
-| Control flow | Pull-based | Push-based |
-| Configuration | Simpler | More explicit |
-| Testing | Easier to mock | Requires StreamBridge mock |
+If you prefer to use Spring Kafka directly instead of Spring Cloud Stream, the
+generated interface is still the extension point: implement it as a Spring bean
+and inject a `KafkaTemplate`. This is the shape proposed in issue #297:
 
-**Recommendation**: Use **Supplier** (Option 1) for most use cases. It's cleaner, integrates better with Spring Cloud Stream, and is easier to test.
+```java
+package com.example.example.asyncapi.model.event.producer;
+
+import com.example.asyncapi.model.event.HelloWorldMessage;
+import com.example.asyncapi.model.event.producer.IPublishHelloWorld;
+import lombok.AllArgsConstructor;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+
+@Component
+@AllArgsConstructor
+public class PublishHelloWorld implements IPublishHelloWorld {
+
+  private final KafkaTemplate<String, HelloWorldMessage> kafkaTemplate;
+
+  @Override
+  @EventListener(ApplicationStartedEvent.class)
+  public HelloWorldMessage publishHelloWorld() {
+    HelloWorldMessage message = HelloWorldMessage.builder()
+        .message("Hello, world")
+        .build();
+    kafkaTemplate.send("helloworld.publish", message);
+    return message;
+  }
+}
+```
+
+This works when:
+
+- `spring-kafka` is on the classpath and Spring Boot auto-configures
+  `KafkaTemplate` from `spring.kafka.bootstrap-servers`.
+- The producer serializers are configured, for example
+  `spring.kafka.producer.value-serializer=org.springframework.kafka.support.serializer.JsonSerializer`.
+- The method signature matches the generated `IPublishHelloWorld` interface. If
+  the generated method returns `void`, do not return the message.
+- No Spring Cloud Stream binding or `StreamBridge` sends to the same operation,
+  otherwise the event will be produced twice.
+
+`@EventListener(ApplicationStartedEvent.class)` is only a convenient way to run
+the example on startup; in a real application call `publishHelloWorld()` (or the
+generated method you are implementing) from your business service.
+
+## Comparison: Supplier vs StreamBridge vs KafkaTemplate
+
+| Feature | Supplier | StreamBridge | Direct KafkaTemplate |
+|---------|----------|--------------|----------------------|
+| Use case | Request-reply or periodic publishing | Direct control publishing | Existing Spring Kafka applications |
+| Binding | Spring Cloud Stream binds automatically | Manual topic specification | Direct `KafkaTemplate.send` |
+| Control flow | Pull-based | Push-based | Push-based |
+| Configuration | Simpler | More explicit | Standard `spring.kafka.*` properties |
+| Testing | Easier to mock | Requires StreamBridge mock | Mock `KafkaTemplate` |
+
+**Recommendation**: Use **Supplier** (Option 1) or **StreamBridge** (Option 2)
+for Spring Cloud Stream. Use **KafkaTemplate** (Option 3) when your application
+already uses Spring Kafka directly and you do not want Spring Cloud Stream
+bindings for that operation.
 
 ## Consuming Messages
 
