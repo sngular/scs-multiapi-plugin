@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- **Java**: 11+ (Java 21 recommended)
-- **Maven**: 3.9.6+ OR **Gradle**: 7.0+
+- **Java**: 21+
+- **Maven**: 3.9.6+ OR **Gradle**: 8.5+
 - **Spring Boot**: 2.x, 3.x, or 4.x
 - **IDE**: Any Java IDE (IntelliJ, Eclipse, VS Code, etc.)
 
@@ -18,7 +18,7 @@
   <plugin>
     <groupId>com.sngular</groupId>
     <artifactId>scs-multiapi-maven-plugin</artifactId>
-    <version>7.1.3</version>
+    <version>8.6.0</version>
     <executions>
       <execution>
         <phase>generate-sources</phase>
@@ -67,7 +67,7 @@
 
 ```groovy
 plugins {
-  id 'com.sngular.scs-multiapi-gradle-plugin' version '7.1.3'
+  id 'com.sngular.scs-multiapi-gradle-plugin' version '8.6.0'
 }
 ```
 

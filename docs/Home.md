@@ -12,18 +12,17 @@ The SCS MultiAPI Plugin is a Maven and Gradle plugin that automates the generati
 
 ## Key Features
 
-- ✅ OpenAPI 3.0+ support with extensions
-- ✅ AsyncAPI 2.x support with Spring Cloud Stream
+- ✅ OpenAPI 3.0, 3.1 and 3.2 support with extensions
+- ✅ AsyncAPI 2.x and 3.0 support with Spring Cloud Stream and Avro schemas
 - ✅ Maven and Gradle plugins
-- ✅ Spring Boot 2.x, 3.x, 4.x support
-- ✅ Spring Cloud Stream integration
-- ✅ Kafka, RabbitMQ support (via bindings)
-- ✅ Jackson 2 & Jackson 3 (Spring Boot 4)
-- ✅ Lombok support
-- ✅ Custom validators
+- ✅ Spring Boot 2.x, 3.x and 4.x support
+- ✅ Spring Cloud Stream integration and Kafka bindings
+- ✅ REST clients with RestClient, WebClient and `@HttpExchange`
+- ✅ Jackson 2 and Jackson 3 (Spring Boot 4)
+- ✅ Lombok, custom validators and Springwolf annotations
 - ✅ Reactive types (Mono/Flux)
-- ✅ Load specs from classpath, filesystem, HTTP, Apicurio Registry
-- ✅ Contracts loaded from a published artifact by coordinates
+- ✅ NDJSON and JSON Lines streaming endpoints
+- ✅ Load specs from classpath, filesystem, HTTP, Apicurio Registry or a published artifact
 - ✅ Multi-file OpenAPI/AsyncAPI support
 
 ## Quick Navigation
@@ -49,7 +48,7 @@ The SCS MultiAPI Plugin is a Maven and Gradle plugin that automates the generati
 
 ## Current Version
 
-**Latest**: 7.1.3
+**Latest**: 8.6.0
 
 ### Installation
 
@@ -58,25 +57,25 @@ The SCS MultiAPI Plugin is a Maven and Gradle plugin that automates the generati
 <plugin>
   <groupId>com.sngular</groupId>
   <artifactId>scs-multiapi-maven-plugin</artifactId>
-  <version>7.1.3</version>
+  <version>8.6.0</version>
 </plugin>
 ```
 
 #### Gradle
 ```groovy
 plugins {
-  id 'com.sngular.scs-multiapi-gradle-plugin' version '7.1.3'
+  id 'com.sngular.scs-multiapi-gradle-plugin' version '8.6.0'
 }
 ```
 
-## What's New in 7.1.3
+## What's New in 8.6.0
 
-- Contracts declared with `fromGroupId`/`fromArtifactId` are resolved from the
-  repositories the build is configured with, including private ones, and
-  multi-file contracts inside an artifact resolve their references. See
-  [Loading specs](LOADING_SPECS).
-- The same coordinates now work for AsyncAPI specs, and in Gradle they are set
-  per `specFile` rather than on the task.
+- Array restrictions (`minItems`, `maxItems`, `uniqueItems`) now apply to
+  arrays of objects and inline schemas, and nested models are validated with
+  `@Valid`.
+- `multipleOf` validation is exact for every numeric type.
+- Generated HTTP clients that return binary responses now import `Resource`
+  correctly, so PDF and other binary responses compile.
 
 ## Getting Help
 
@@ -91,4 +90,4 @@ We welcome contributions! Please see [CONTRIBUTING.md](https://github.com/sngula
 
 ---
 
-**Latest Update**: September 2026 | [View Documentation](Additional-Information)
+**Latest Update**: December 2026 | [View Documentation](Additional-Information)
