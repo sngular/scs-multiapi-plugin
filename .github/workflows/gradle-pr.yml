@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'gradle') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up JDK 21
         # Gradle 8.5 cannot load a build script compiled by the runner's default JDK 25
         # ("Unsupported class file major version 69"), which left the version output empty.
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v6
         with:
           java-version: "21"
-          distribution: "adopt"
+          distribution: "temurin"
       - name: Gradle version
         id: get-version
         run: |
@@ -40,10 +40,10 @@ jobs:
         continue-on-error: true
       - name: Warn about version specification
         if: steps.plugin-version-check.outcome != 'success'
-        uses: thollander/actions-comment-pull-request@v2
+        uses: thollander/actions-comment-pull-request@v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           message: Project version has not been updated in build.gradle. Please, update your version using https://semver.org specifications
       - name: Fail
         if: steps.plugin-version-check.outcome != 'success'
-        uses: cutenode/action-always-fail@v1
+        run: exit 1

@@ -15,16 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'maven') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check if version is updated
-        uses: avides/actions-project-version-check@v1.3
+        uses: avides/actions-project-version-check@v3.0.1
         id: engine_version_check
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           file-to-check: multiapi-engine/pom.xml
         continue-on-error: true
       - name: Check if version is updated
-        uses: avides/actions-project-version-check@v1.3
+        uses: avides/actions-project-version-check@v3.0.1
         id: maven_plugin_version_check
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -32,13 +32,13 @@ jobs:
         continue-on-error: true
       - name: Warn about version specification
         if: ${{ steps.engine_version_check.outcome != 'success' || steps.maven_plugin_version_check.outcome != 'success' }}
-        uses: thollander/actions-comment-pull-request@v2
+        uses: thollander/actions-comment-pull-request@v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           message: Project version has not been updated in pom.xml. Please, update your version using https://semver.org specifications
       - name: Fail
         if: ${{ steps.engine_version_check.outcome != 'success' || steps.maven_plugin_version_check.outcome != 'success' }}
-        uses: cutenode/action-always-fail@v1
+        run: exit 1
       - name: New software version
         if: ${{ steps.engine_version_check.outcome == 'success' && steps.maven_plugin_version_check.outcome == 'success' }}
         run: echo "New multiapi engine version is " ${{ steps.engine_version_check.outputs.version }}
@@ -46,14 +46,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up JDK 21
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v6
         with:
           java-version: "21"
-          distribution: "adopt"
+          distribution: "temurin"
       - name: Cache Maven packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
@@ -82,7 +82,7 @@ jobs:
     steps:
       - name: Warn about missing labels
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'release') && !contains(github.event.pull_request.labels.*.name, 'documentation') && !contains(github.event.pull_request.labels.*.name, 'maven') && !contains(github.event.pull_request.labels.*.name, 'gradle')}}
-        uses: thollander/actions-comment-pull-request@v2
+        uses: thollander/actions-comment-pull-request@v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           message: "This pull request hasn't been labeled as `release`, `gradle`, `maven` nor `documentation`. Please ensure this is intentional before merging."

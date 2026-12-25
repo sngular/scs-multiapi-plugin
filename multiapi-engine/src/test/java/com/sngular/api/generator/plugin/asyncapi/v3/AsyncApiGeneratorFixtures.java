@@ -374,6 +374,17 @@ public class AsyncApiGeneratorFixtures {
               .build())
           .build());
 
+  static final List<SpecFile> TEST_REFERENCE_ALL_OF = List.of(
+      SpecFile
+          .builder()
+          .filePath("asyncapigenerator/v3/testReferenceAllOf/event-api.yml")
+          .consumer(OperationParameterObject.builder()
+              .modelNameSuffix("")
+              .apiPackage("com.sngular.scsplugin.testreferenceallof.consumer")
+              .modelPackage("com.sngular.scsplugin.testreferenceallof.model")
+              .build())
+          .build());
+
   static final List<SpecFile> TEST_CONSTANT_GENERATION = List.of(
       SpecFile
           .builder()
@@ -1074,6 +1085,25 @@ public class AsyncApiGeneratorFixtures {
 
     return path -> modelTest(path, expectedModelSchemaFiles, MODEL_SCHEMA_FOLDER) &&
         modelTest(path, expectedProducerFiles, API_FOLDER);
+  }
+
+  static Function<Path, Boolean> validateReferenceAllOf() {
+    final String CONSUMER_FOLDER = "generated/com/sngular/scsplugin/testreferenceallof/consumer";
+
+    final String MODEL_SCHEMA_FOLDER = "generated/com/sngular/scsplugin/testreferenceallof/model";
+
+    final List<String> expectedConsumerFiles = List.of(
+        "asyncapigenerator/v3/testReferenceAllOf/assets/IReceiveSomeMessage.java",
+        "asyncapigenerator/v3/testReferenceAllOf/assets/Subscriber.java"
+    );
+
+    final List<String> expectedModelSchemaFiles = List.of(
+        "asyncapigenerator/v3/testReferenceAllOf/assets/SomeMessage.java",
+        "asyncapigenerator/v3/testReferenceAllOf/assets/SomeMessageData.java"
+    );
+
+    return path -> modelTest(path, expectedModelSchemaFiles, MODEL_SCHEMA_FOLDER) &&
+        modelTest(path, expectedConsumerFiles, CONSUMER_FOLDER);
   }
 
   static Function<Path, Boolean> validateConstantGeneration() {
