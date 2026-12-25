@@ -13,7 +13,7 @@ jobs:
       labels: ${{ steps.get-pr.outputs.pr_labels }}
     steps:
       - name: Get Pull Request information
-        uses: 8BitJonny/gh-get-current-pr@2.2.0
+        uses: 8BitJonny/gh-get-current-pr@4.0.0
         id: get-pr
 
   check-version:
@@ -21,9 +21,14 @@ jobs:
     needs: [check-pr-labels]
     if: ${{ contains(needs.check-pr-labels.outputs.labels, 'release') || contains(needs.check-pr-labels.outputs.labels, 'gradle') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: "21"
+          distribution: "temurin"
       - name: Check if engine version is updated
-        uses: avides/actions-project-version-check@v1.3
+        uses: avides/actions-project-version-check@v3.0.1
         id: engine-version-check
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -33,7 +38,8 @@ jobs:
         id: get-version
         run: |
           cd scs-multiapi-gradle-plugin
-          echo "version=$(gradle properties -q | grep "version:" | awk '{print $2}')" | tee $GITHUB_OUTPUT
+          version=$(./gradlew --no-daemon --console=plain properties -q | grep "^version:" | awk '{print $2}')
+          echo "version=$version" | tee "$GITHUB_OUTPUT"
       - name: Check if plugin version has been published
         uses: lakuapik/gh-actions-http-status@v1
         id: plugin-version-check
@@ -46,22 +52,22 @@ jobs:
     needs: [check-version, check-pr-labels]
     if: contains(needs.check-version.result, 'success')
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v6
         with:
           java-version: "21"
-          distribution: "adopt"
+          distribution: "temurin"
           server-id: ossrh
           server-username: MAVEN_USERNAME
           server-password: MAVEN_CENTRAL_TOKEN
           gpg-private-key: ${{ secrets.GPG_SIGNING_KEY }}
           gpg-passphrase: MAVEN_GPG_PASSPHRASE
       - name: Cache Maven packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
@@ -82,15 +88,16 @@ jobs:
           ./gradlew publishPlugins -Dgradle.publish.key=${{ secrets.GRADLE_PUBLISH_KEY }} -Dgradle.publish.secret=${{ secrets.GRADLE_PUBLISH_SECRET }}
 
       - name: Gradle version
-        uses: thecodemonkey/action-get-gradle-version@master
         id: get-version
-        with:
-          file: scs-multiapi-gradle-plugin/build.gradle
+        run: |
+          cd scs-multiapi-gradle-plugin
+          version=$(./gradlew --no-daemon --console=plain properties -q | grep "^version:" | awk '{print $2}')
+          echo "version=$version" | tee "$GITHUB_OUTPUT"
 
       - name: Create a Release
-        uses: marvinpinto/action-automatic-releases@latest
+        uses: softprops/action-gh-release@v3.1.1
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          automatic_release_tag: ${{ steps.get-version.outputs.version }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ steps.get-version.outputs.version }}
           prerelease: false
-          title: "Gradle Release ${{ steps.get-version.outputs.version }}"
+          name: "Gradle Release ${{ steps.get-version.outputs.version }}"
